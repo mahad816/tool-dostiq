@@ -1,0 +1,10 @@
+const {test}=require('node:test');
+const a=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+const C=require('./core.js');
+const context={window:{}};vm.runInNewContext(fs.readFileSync(__dirname+'/example.js','utf8'),context);
+const data=JSON.parse(JSON.stringify(context.window.SNIPPET_REVIEW_DATA));
+test('synthetic dataset roundtrips JSON and CSV',()=>{const s=C.initial(data);a.deepEqual(C.fromJSON(data,C.toJSON(data,s)),s);a.deepEqual(C.fromCSV(data,C.toCSV(data,s)),s)});
+test('bounds and verification',()=>{let s=C.initial(data);a.throws(()=>C.patch(data,s,'S1',{end:11}));s=C.patch(data,s,'S1',{listenerVerified:true,status:'Keep'});a.equal(C.buildEDL(data,s).cuts.length,1);s=C.patch(data,s,'S1',{start:1.1});a.equal(s.rows[0].listenerVerified,false);a.deepEqual(C.playbackBounds(data,s.rows[0],'handles',2),{start:0,end:5})});
+test('reject missing import rows',()=>{const r=JSON.parse(C.toJSON(data,C.initial(data)));r.records.pop();a.throws(()=>C.fromJSON(data,JSON.stringify(r)))});

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; media-src 'self' file: blob:; connect-src 'none'; img-src 'self' file: data:; font-src 'self' file:">
+  <title>Snippet Reviewer — timed A-roll review</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="core.js"></script>
+  <script defer src="example.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">Snippet Reviewer</p><h1>Review the words. Shape the story.</h1><p class="subtle">Timestamped segments and separate reference text</p></div>
+    <div class="actions"><button id="export-json">Export full review JSON</button><button id="export-csv">Export full review CSV</button><label class="file-button">Import review<input id="import" type="file" accept=".json,.csv"></label></div>
+  </header>
+  <div id="backup-warning" class="notice" role="status"></div>
+  <div id="message" class="message" role="status" aria-live="polite"></div>
+  <section class="audio-check">
+    <div><strong>Media readiness</strong><span class="subtle"> Files stay on this device. Playback and validation use local media.</span></div>
+    <div class="actions"><button id="check-audio">Check media files</button><label class="file-button">Choose local media<input id="wav-files" type="file" accept="video/*,audio/*" multiple></label></div>
+    <ul id="audio-results"></ul>
+  </section>
+  <main class="workspace">
+    <aside class="segment-list">
+      <div class="list-controls"><label>Source<select id="source-filter"><option value="all">All sources</option></select></label><label>Status<select id="status-filter"><option value="all">All statuses</option><option>Review</option><option>Keep</option><option>Remove</option></select></label><label>Search<input id="search" type="search" placeholder="ID, source, ASR or corrected wording"></label><p id="visible-count" class="subtle"></p></div>
+      <nav id="segments" aria-label="All ASR segments"></nav>
+    </aside>
+    <section class="editor">
+      <div class="section-heading"><div><p class="eyebrow" id="segment-label"></p><h2 id="source-name"></h2></div><span id="review-state" class="badge"></span></div>
+      <p id="source-info" class="subtle"></p>
+      <section class="player-box">
+        <p id="playing-label">Choose a playback range below.</p><video style="width:100%;max-height:420px" id="player" controls preload="metadata"></video>
+        <div class="actions"><button data-play="exact" class="primary">Play exact range</button><button data-play="handles">Play with handles</button><button data-play="in">Around IN</button><button data-play="out">Around OUT</button><button data-play="full">Full source</button></div>
+        <div class="actions"><label>Handles ± <input id="padding" type="number" min="0" max="2" step="0.05" value="0.35"> seconds</label><label><input id="loop" type="checkbox"> Loop range</label><button id="step-back">−0.10s</button><button id="step-forward">+0.10s</button><button id="pause">Pause</button><span id="clock" class="clock">0.000s</span></div>
+        <small>Interactive playback stops near the requested boundary using browser media timing. Exported EDL seconds are unchanged. This is a listening tool, not a frame-accurate rendered cut.</small>
+      </section>
+      <section class="evidence"><h3>Original transcript evidence <span class="subtle">· read only</span></h3><p id="original-range" class="subtle"></p><p id="asr-text" class="speech" dir="auto"></p><details><summary>Word-level model estimates</summary><div id="word-times" dir="auto"></div></details></section>
+      <section id="flags" class="flags" aria-label="Uncertainty and claim flags"></section>
+      <section class="corrections">
+        <h3>Your reviewed wording & boundaries</h3><p class="subtle">Original evidence stays above. Edits never silently replace the presenter reference. Changing wording or times clears listening verification.</p>
+        <label>Corrected transcript<textarea id="text" rows="4" dir="auto"></textarea></label>
+        <div class="bounds"><label>Source IN (s)<input id="start" type="number" min="0" step="0.01"></label><label>Source OUT (s)<input id="end" type="number" min="0" step="0.01"></label><label>Assembly order<input id="order" type="number" min="1" step="1"></label><button id="apply-bounds">Apply boundaries / order</button><button id="cancel-bounds">Cancel unapplied fields</button></div>
+        <div class="actions"><button id="mark-in">Use player time as IN</button><button id="mark-out">Use player time as OUT</button><span id="bounds-message" class="subtle"></span></div>
+        <div class="decisions"><label>Decision<select id="status"><option>Review</option><option>Keep</option><option>Remove</option></select></label><label class="check"><input id="verified" type="checkbox"> I listened and checked this wording and both cut boundaries.</label></div>
+        <label>Notes / reason for removal<textarea id="notes" rows="2" placeholder="Uncertain word, breath handle, claim decision, retake, pickup needed…"></textarea></label>
+        <label id="claim-check-label" class="check"><input id="claim-check" type="checkbox"> Optional: I considered the flagged claim. I can record my decision in Notes.</label>
+      </section>
+      <section><h3>Suggested reference associations <span id="match-confidence" class="badge"></span></h3><p id="match-note" class="subtle"></p><p class="subtle">These are unverified editorial suggestions, not one-to-one alignment. Associations can be changed without replacing the separate reference text.</p><div id="associations" class="associations"></div></section>
+    </section>
+    <aside class="right-rail">
+      <section class="edl-panel"><h2>Provisional A-cut</h2><p id="counts"></p><p id="edl-summary"></p><ul id="edl-warnings"></ul><div class="actions"><button id="export-edl-json">Export EDL JSON</button><button id="export-edl-csv">Export EDL CSV</button></div><small>Only Keep + explicitly listener-verified entries. Claim flags are advisory; notes are optional. Pending/Remove segments remain in full review exports. EDL export is not a backup of the full review.</small></section>
+      <details class="reference-panel" open><summary>Presenter reference · references</summary><p id="reference-coverage" class="subtle"></p><p class="subtle">Read-only wording from the dataset. “Suggested coverage” does not prove a sentence is present, absent or correctly recognized.</p><div id="references"></div></details>
+    </aside>
+  </main>
+  <footer>No ASR rerun, upload, dependency install, original-video edit, generated voice, subtitle or motion implementation. Full JSON/CSV exports preserve every segment, including Remove and Review.</footer>
+  <pre id="qa-results" hidden></pre>
+</body>
+</html>

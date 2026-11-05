@@ -1,0 +1,9 @@
+*.mp4
+*.mov
+*.webm
+*.wav
+.env*
+.DS_Store
+node_modules/
+*review*.json
+*review*.csv
