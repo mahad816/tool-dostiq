@@ -33,7 +33,9 @@
   }
   function change(changes) {
     try {
-      state = C.patch(data, state, selected, changes); persist(); refreshSecondary();
+      const next = C.patch(data, state, selected, changes);
+      if (next !== state && ['start', 'end'].some(key => key in changes)) stop();
+      state = next; persist(); refreshSecondary();
       $('verified').checked = current().listenerVerified; $('claim-check').checked = current().flagsAcknowledged;
       return true;
     } catch (error) { tell(error.message, true); return false; }
@@ -53,7 +55,7 @@
       const cleanup = () => { clearTimeout(timer); player.removeEventListener('loadedmetadata', ready); player.removeEventListener('error', error); };
       const ready = () => { cleanup(); if (ticket !== generation) return resolve(); loadedSourceId = src.id; resolve(); };
       const error = () => { cleanup(); reject(new Error('Cannot load ' + src.filename + '. Use the local media picker or open the media in VLC.')); };
-      const timer = setTimeout(() => { cleanup(); reject(new Error('Audio load timed out for ' + src.filename)); }, 12000);
+      const timer = setTimeout(() => { cleanup(); reject(new Error('Media load timed out for ' + src.filename)); }, 12000);
       player.addEventListener('loadedmetadata', ready); player.addEventListener('error', error);
       player.src = srcURL(src); player.load();
     });
@@ -128,9 +130,9 @@
   function refreshSecondary() { renderList(); renderEDL(); renderReferences(); backupBanner(); }
   function renderEditor() {
     const s = original(), row = current(), src = C.source(data, s.sourceId);
-    $('segment-label').textContent = s.id + ' / ASR segment'; $('source-name').textContent = src.filename;
+    $('segment-label').textContent = s.id + ' / segment'; $('source-name').textContent = src.filename;
     $('source-info').textContent = src.videoPath + ' · original picture ' + src.videoDuration.toFixed(6) + 's';
-    $('original-range').textContent = 'Model interval ' + s.start.toFixed(2) + '–' + s.end.toFixed(2) + 's · source and original text are immutable';
+    $('original-range').textContent = 'Original interval ' + s.start.toFixed(2) + '–' + s.end.toFixed(2) + 's · source and original text are immutable';
     $('asr-text').textContent = s.asrText; $('word-times').replaceChildren();
     for (const w of s.words) el('span', w.word + ' [' + w.start.toFixed(2) + '–' + w.end.toFixed(2) + '; p=' + w.probability.toFixed(2) + ']', $('word-times'));
     $('flags').replaceChildren();
@@ -216,7 +218,7 @@
   }
   async function checkAudio() {
     $('check-audio').disabled = true;
-    try { const results = await Promise.all(data.sources.map(checkOneAudio)); tell(results.filter(r => r.ok).length + '/' + data.sources.length + ' audio files loaded for browser playback. This is not a listening verification.'); return results; }
+    try { const results = await Promise.all(data.sources.map(checkOneAudio)); tell(results.filter(r => r.ok).length + '/' + data.sources.length + ' media files loaded for browser playback. This is not a listening verification.'); return results; }
     finally { $('check-audio').disabled = false; }
   }
   for (const src of data.sources) $('source-filter').append(new Option(src.filename, src.id));

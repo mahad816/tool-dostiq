@@ -10,7 +10,7 @@ If your browser restricts file URLs, optionally install Python 3 and run `python
 
 ## Synthetic example
 
-No recording is bundled. To generate an optional ten-second test pattern with tone, install FFmpeg separately and run:
+No recording is bundled. To generate an optional ten-second test pattern with tone, install a standard FFmpeg distribution with lavfi, testsrc2, sine, VP9, and Opus support separately and run:
 
 ```sh
 ffmpeg -f lavfi -i testsrc2=size=640x360:rate=30 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 10 -c:v libvpx-vp9 -c:a libopus sample.webm
@@ -58,3 +58,16 @@ With Node.js installed, run `node --test core.test.cjs`. No npm install is neede
 Validated JSON manifest loading, subtitle import, automated browser tests, and clearer media-duration diagnostics are potential improvements, not existing features.
 
 MIT licensed. See CONTRIBUTING.md and AUDIT.md.
+
+## Publishing your copy
+
+This source is prepared for a separate public repository. From its directory, authenticate and confirm the account, then publish:
+
+```sh
+gh auth login --hostname github.com
+gh api user --jq .login
+gh repo create video-snippet-reviewer --public --source=. --remote=origin --push
+gh repo view --json url,visibility
+```
+
+Only do this after completing the synthetic browser checklist and reviewing `git ls-files`. No public repository was created by the extraction environment because GitHub connectivity/authentication were unavailable.
