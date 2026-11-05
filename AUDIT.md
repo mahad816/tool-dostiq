@@ -1,15 +1,23 @@
-# Extraction audit
+# Extraction and public-content audit
 
-The source contained an earlier reference-only alignment page and a later timed transcript review page. The earlier page used decoded WAV audio, manual IN/OUT marks, and CSV export without persistence. The later page supplied the reusable core, browser controller, HTML, and stylesheet adapted here. Its original data, transcript documents, audio manifest, model results, recordings, and editorial reports were excluded.
+## What was reused
 
-The original workflow decoded full-length mono 48 kHz PCM WAV derivatives with FFmpeg; transcription was performed externally. Neither operation is needed when supplying browser-compatible media and a hand-authored dataset. Project rendering, audio mixing, and dashboard scripts are unrelated and excluded.
+The source project contained an earlier reference-only alignment page and a later timed transcript review page. The earlier page played decoded WAV audio, supported manual IN/OUT marks, and exported CSV without persistence. The later page supplied the reusable core, browser controller, HTML, and stylesheet adapted here.
 
-Adaptations rename identifiers, replace all dataset content with synthetic data, generalize counts, and use a video element and media file picker. The inherited audio path and duration field names remain for compatibility. Original relevant core tests passed (7/7). Standalone core checks are separate. No browser playback has been automatically verified.
+The original data object, transcripts, audio manifest, speech-model output, recordings, and editorial reports were excluded. Rendering, audio-mixing, and dashboard code were unrelated and excluded. The standalone tool imports no original Git history.
 
-Only original application source and newly authored documentation/fixtures are included; no third-party code or assets were copied. MIT applies to this standalone distribution. No private project history is imported.
+## Adaptations
 
-## Verification and publication status
+Application identifiers were renamed, every dataset record was replaced with synthetic content, fixed dataset counts were generalized, and the player and local picker now accept video. The inherited `audioPath` and `wavDuration` names remain documented compatibility fields. Editing playback bounds stops the current preview. Video sizing uses external CSS to comply with the page's restrictive content security policy.
 
-The three synthetic core tests pass, as do JavaScript syntax checks. A real Chrome launch was attempted but denied by the execution environment before a page opened. A bundled FFmpeg binary lacks the test-pattern filter, so it cannot validate the README command here; that command requires a normal FFmpeg distribution with lavfi testsrc2, sine, VP9 and Opus enabled. Browser video loading, seeks, looping, downloads, and reload recovery remain unverified.
+The original preprocessing decoded full-length mono 48 kHz PCM WAV derivatives with FFmpeg; transcription happened externally. Neither step is required for this version: users supply browser-compatible media and a hand-authored dataset. No preprocessing scripts or speech-model dependencies are redistributed.
 
-GitHub CLI reports invalid authentication and its API request cannot connect to GitHub in this environment. Public publication has not occurred. The filesystem also denies creation of the intended permanent sibling directory. The repository is therefore staged outside the source project in temporary storage. No original files or Git configuration were changed.
+## Public content
+
+Only application source, synthetic data, tests, and documentation are tracked. No recordings, private transcripts, internal reports, credentials, environment files, bundled dependencies, or third-party assets are included. The original application code and newly authored files are distributed under MIT. Browser and optional development tools remain separately installed software.
+
+Tracked file contents and file sizes were inspected before publication. Secret-marker and private-path scans found no credentials or personal filesystem paths. The repository URL and account name in the README are intentional public links supplied by the owner. A filename-based ignore file is an extra guard, not a replacement for reviewing future commits.
+
+## Verification
+
+The original seven relevant core tests passed before extraction. The standalone suite uses only synthetic fixtures and contains seven tests. See TESTING.md for current browser coverage and manual checks. Original source files, Git history, and remote configuration were not modified.

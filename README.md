@@ -2,7 +2,18 @@
 
 Review source media one timestamped segment at a time, compare supplied transcript text with what you hear, and save editorial decisions. Created to make repeated boundary and wording checks easier without opening an editing timeline. Useful for interview editors, researchers, and anyone checking transcription drafts.
 
-## Start on macOS, Windows, or Linux
+## Installation on macOS, Windows, or Linux
+
+Download [the ZIP](https://github.com/mahad816/tool-dostiq/archive/refs/heads/main.zip) and extract it, or clone with Git:
+
+```sh
+git clone https://github.com/mahad816/tool-dostiq.git
+cd tool-dostiq
+```
+
+Git is needed only for cloning. A browser is the only requirement to use the tool. Node.js is optional for tests. Python is optional for local serving. FFmpeg is optional for creating the synthetic demo.
+
+### Open the tool
 
 Download this repository and open `index.html` in a modern browser. No install, build, Python, FFmpeg, account, or network connection is required. Choose local media files whose filenames match `example.js`, then select a segment and press **Play exact range**. Files are object URLs inside your browser and are not uploaded.
 
@@ -51,23 +62,47 @@ Browser localStorage saves edits under the dataset ID. Full JSON/CSV exports pre
 
 ## Development and verification
 
-With Node.js installed, run `node --test core.test.cjs`. No npm install is needed. Browser playback, seeking, looping, downloads, local file permissions, and reload recovery still require manual browser review; automated core tests do not establish those behaviors. Follow the synthetic example as the manual checklist.
+With Node.js installed, run `node --test core.test.cjs`. No npm install is needed. See [TESTING.md](TESTING.md) for automated results and the remaining manual checklist.
 
 ## Future improvements
 
 Validated JSON manifest loading, subtitle import, automated browser tests, and clearer media-duration diagnostics are potential improvements, not existing features.
 
-MIT licensed. See CONTRIBUTING.md and AUDIT.md.
+MIT licensed. See [CONTRIBUTING.md](CONTRIBUTING.md), [AUDIT.md](AUDIT.md), and [the dataset guide](docs/DATASET.md).
 
-## Publishing your copy
+## Features at a glance
 
-This source is prepared for a separate public repository. From its directory, authenticate and confirm the account, then publish:
+| Control | What it does |
+| --- | --- |
+| Local media picker | Matches selected files to dataset filenames without uploading them |
+| Snippet list and filters | Selects a snippet, filters by source or decision, and searches wording or notes |
+| Exact / handles / IN / OUT / full | Plays a specific interval or surrounding context |
+| Loop, pause, and step | Repeats an interval, pauses, or moves by 0.1 seconds |
+| Transcript editor | Keeps original evidence visible while recording corrections |
+| Boundaries and order | Applies validated source seconds and editorial ordering |
+| Keep / Remove / Review | Records a decision independently from explicit listening verification |
+| Reference associations | Links separate reference text to candidate snippets |
+| Full JSON / CSV | Downloads portable review records and restores matching records |
+| Provisional EDL JSON / CSV | Exports verified Keep ranges, not an edited video |
 
-```sh
-gh auth login --hostname github.com
-gh api user --jq .login
-gh repo create video-snippet-reviewer --public --source=. --remote=origin --push
-gh repo view --json url,visibility
+## Project structure
+
+```text
+.
+├── index.html          # Interface and restrictive content security policy
+├── style.css           # Layout and responsive presentation
+├── app.js              # Media, UI events, autosave and downloads
+├── core.js             # Validation, review formats and edit-list rules
+├── example.js          # Synthetic, editable dataset
+├── core.test.cjs        # Dependency-free Node tests
+├── docs/DATASET.md      # Fields and worked configuration
+├── TESTING.md           # Verification results and browser checklist
+├── AUDIT.md             # Extraction and publication safety notes
+├── CONTRIBUTING.md
+├── LICENSE
+└── .gitignore
 ```
 
-Only do this after completing the synthetic browser checklist and reviewing `git ls-files`. No public repository was created by the extraction environment because GitHub connectivity/authentication were unavailable.
+## Share with a friend
+
+Send https://github.com/mahad816/tool-dostiq. Ask them to download the ZIP, open `index.html`, then follow **Your own media** or the **Synthetic example** above. The tool accepts general-purpose local media and needs no private project files.

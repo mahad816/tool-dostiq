@@ -1,9 +1,25 @@
+# Local media and audio derivatives
 *.mp4
 *.mov
+*.MOV
+*.m4v
+*.mkv
+*.avi
 *.webm
 *.wav
-.env*
-.DS_Store
-node_modules/
+*.mp3
+*.m4a
+media/
+# Portable reviews can contain private transcripts
 *review*.json
 *review*.csv
+*edl*.json
+*edl*.csv
+# Local environment and development files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+node_modules/
+coverage/
+*.log
