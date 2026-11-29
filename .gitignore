@@ -18,8 +18,12 @@ media/
 # Local environment and development files
 .env
 .env.*
+!.env.example
 .DS_Store
 Thumbs.db
 node_modules/
 coverage/
 *.log
+*.pem
+private/
+.claude/settings.local.json
