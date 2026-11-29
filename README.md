@@ -105,4 +105,4 @@ MIT licensed. See [CONTRIBUTING.md](CONTRIBUTING.md), [AUDIT.md](AUDIT.md), and 
 
 ## Share with a friend
 
-Send https://github.com/mahad816/tool-dostiq. Ask them to download the ZIP, open `index.html`, then follow **Your own media** or the **Synthetic example** above. The tool accepts general-purpose local media and needs no private project files.
+Send https://github.com/mahad816/tool-dostiq. Ask them to download the ZIP, open `index.html`, then follow **Your own media** or the **Synthetic example** above. The tool accepts general-purpose local media and needs no private project files. Check that CI passes before merging.
