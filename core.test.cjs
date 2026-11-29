@@ -47,4 +47,3 @@ test('playback modes clamp to source duration and reject invalid padding', () =>
   a.deepEqual(C.playbackBounds(data, row, 'out', 2), {start: 1, end: 5});
   a.throws(() => C.playbackBounds(data, row, 'handles', -1));
 });
-test('deliberate CI failure', () => a.equal(1, 2));
